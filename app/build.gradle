@@ -1,0 +1,47 @@
+plugins {
+    id 'com.android.application'
+}
+
+def previewStore = rootProject.file('build/.signing/preview.p12')
+def previewPass = rootProject.file('build/.signing/pass')
+def usePreviewSigner = previewStore.isFile() && previewPass.isFile()
+
+android {
+    namespace 'org.stillphone.preview'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'org.stillphone.preview'
+        minSdk 29
+        targetSdk 35
+        versionCode 1
+        versionName '0.1'
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile rootProject.file('AndroidManifest.xml')
+            java.srcDirs = [rootProject.file('src')]
+            res.srcDirs = [rootProject.file('res')]
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    // A fresh clone uses the standard Android debug keystore.
+    if (usePreviewSigner) {
+        signingConfigs {
+            localPreview {
+                storeFile previewStore
+                storeType 'PKCS12'
+                storePassword previewPass.getText('UTF-8').trim()
+                keyAlias 'still'
+                keyPassword previewPass.getText('UTF-8').trim()
+            }
+        }
+        buildTypes.debug.signingConfig = signingConfigs.localPreview
+    }
+}

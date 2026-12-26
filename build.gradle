@@ -1,0 +1,7 @@
+plugins {
+    id 'com.android.application' version '8.12.3' apply false
+}
+
+// The standalone build stores a local signer in build/.signing.
+// Keep the root Gradle output separate so clean cannot remove it.
+layout.buildDirectory = layout.projectDirectory.dir('.gradle-build')
